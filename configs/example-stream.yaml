@@ -1,0 +1,19 @@
+# Example stream on the development split. Every key is required.
+run_id: example-stream
+task_set: medcalcbench
+stream: configs/example-stream.jsonl  # one task per line, in order. See skillagent/stream.py
+policy: always_notes                  # a file in src/skillagent/policies/
+policy_options: {}
+seed: 0
+# One arm per form the policy may return.
+arms:
+  - {name: none, form: none, notes_from: null, tool: false}
+  - {name: notes, form: notes, notes_from: supplied, tool: true}
+model:
+  name: Qwen/Qwen3-4B
+  version: FILL_IN_THE_EXACT_REVISION
+  served_name: qwen3-4b
+  api_base: http://localhost:8000/v1
+adapters: {}
+sampling: {temperature: 0.7, max_tokens: 4096, thinking: false}
+max_tries: 3

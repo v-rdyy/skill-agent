@@ -112,5 +112,5 @@ def test_final_attempts_relabeled_as_dev_are_refused(home, serve, config):
     store = run(config(serve(reply), split="final"))
     path = store.dir / "manifest.json"
     path.write_text(path.read_text().replace('"split": "final"', '"split": "dev"'))
-    with pytest.raises(FinalSplitError):
+    with pytest.raises(ValueError, match="another split"):
         wrong_answers(store.dir)

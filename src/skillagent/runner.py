@@ -77,18 +77,19 @@ class Solver:
                              f"{sorted(served)}")
 
     def solve(self, task: Task, arm: Arm, seed: int, save, *, step: int | None = None,
-              skill: dict | None = None) -> Attempt:
+              skill: dict | None = None, change: str | None = None) -> Attempt:
         """Try until it works or tries run out. Every try goes to save()."""
         for n in range(self.max_tries):
             if n:
                 time.sleep(self.backoff * 2 ** (n - 1))
-            attempt = self._once(task, arm, seed, step, skill or skills()[task.skill_id])
+            attempt = self._once(task, arm, seed, step, skill or skills()[task.skill_id],
+                                 change)
             save(attempt)
             if attempt.error is None:
                 break
         return attempt
 
-    def _once(self, task, arm, seed, step, skill) -> Attempt:
+    def _once(self, task, arm, seed, step, skill, change) -> Attempt:
         adapter = self.adapters[task.skill_id] if arm.uses_weights else None
         given = present(skill, arm)
         row = Attempt(
@@ -101,6 +102,7 @@ class Solver:
             adapter_id=adapter.id if adapter else None, seed=seed,
             temperature=self.sampling.temperature, max_tokens=self.sampling.max_tokens,
             thinking=self.sampling.thinking, code_version=self.version, step=step,
+            change=change,
         )
         recorder = RecordingClient(self.client, seed=seed, thinking=self.sampling.thinking)
         start = time.monotonic()
