@@ -28,6 +28,22 @@ def _run(args) -> None:
     run(load_run(args.config))
 
 
+def _table(args) -> None:
+    from skillagent.report import table
+
+    print(table(args.runs, baseline=args.baseline, by_skill=args.by_skill))
+
+
+def _wrong_answers(args) -> None:
+    from pathlib import Path
+
+    from skillagent.report import wrong_answers
+
+    path = Path(args.run) / "wrong_answers.md"
+    path.write_text(wrong_answers(args.run, count=args.count, seed=args.seed))
+    print(path)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="skillagent")
     sub = parser.add_subparsers(required=True)
@@ -43,6 +59,18 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("run", help="run skills, forms and seeds from a config, or resume")
     p.add_argument("config")
     p.set_defaults(func=_run)
+
+    p = sub.add_parser("table", help="scores with error bars from finished runs")
+    p.add_argument("runs", nargs="+", help="run folders, such as results/example-dev")
+    p.add_argument("--baseline", help="also show the paired difference from this setting")
+    p.add_argument("--by-skill", action="store_true", help="one row per skill, not for final")
+    p.set_defaults(func=_table)
+
+    p = sub.add_parser("wrong-answers", help="write random wrong answers to read, not for final")
+    p.add_argument("run")
+    p.add_argument("--count", type=int, default=20)
+    p.add_argument("--seed", type=int, default=0)
+    p.set_defaults(func=_wrong_answers)
     return parser
 
 
