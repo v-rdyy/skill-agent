@@ -9,7 +9,7 @@ from skillagent.trainer.examples import LeakError, load_examples, placeholder_ex
 
 HAS_TORCH = importlib.util.find_spec("torch") and importlib.util.find_spec("peft")
 OPTIONS = dict(rank=4, alpha=8, dropout=0.0, target_modules=["q_proj", "v_proj", "down_proj"],
-               learning_rate=0.05, epochs=30, batch_size=2, accumulate=2, max_length=400,
+               learning_rate=0.05, weight_decay=0.0, epochs=30, batch_size=2, accumulate=2, max_length=400,
                max_grad_norm=1.0, gradient_checkpointing=True, dtype="float32", thinking=False,
                seed=0)
 
