@@ -39,6 +39,7 @@ packages = ["src/skillagent"]
 
 [tool.pytest.ini_options]
 addopts = "-n auto"
+pythonpath = ["tests"]
 testpaths = ["tests"]
 markers = ["data: needs the files from `skillagent fetch`"]
 

@@ -21,6 +21,13 @@ def _make_splits(args) -> None:
         print(name, write(name))
 
 
+def _run(args) -> None:
+    from skillagent.config import load_run
+    from skillagent.runner import run
+
+    run(load_run(args.config))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="skillagent")
     sub = parser.add_subparsers(required=True)
@@ -32,6 +39,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("task_sets", nargs="*")
     p.add_argument("--force", action="store_true")
     p.set_defaults(func=_make_splits)
+
+    p = sub.add_parser("run", help="run skills, forms and seeds from a config, or resume")
+    p.add_argument("config")
+    p.set_defaults(func=_run)
     return parser
 
 
