@@ -127,6 +127,14 @@ class Solver:
         return row
 
 
+def skills_sha256(arms: list[Arm], given: list[dict]) -> dict[str, str]:
+    """A fingerprint per arm of the notes and tools the model gets, so that edited notes are
+    not mistaken for the same setting."""
+    return {a.name: hashlib.sha256(json.dumps([present(s, a) for s in given],
+                                              sort_keys=True).encode()).hexdigest()
+            for a in arms}
+
+
 def manifest(cfg: RunConfig, tasks: list[Task], expected: list[tuple]) -> dict:
     """What makes two starts the same run. Workers, tries and the address may change."""
     settings = dataclasses.asdict(cfg)
@@ -134,8 +142,10 @@ def manifest(cfg: RunConfig, tasks: list[Task], expected: list[tuple]) -> dict:
         settings.pop(name)
     settings["model"].pop("api_base")
     content = json.dumps([t.instance for t in tasks], sort_keys=True)
+    used = [skills()[i] for i in sorted({t.skill_id for t in tasks})]
     return {"kind": "run", "settings": settings, "sr_agents": SR_AGENTS,
-            "tasks_sha256": hashlib.sha256(content.encode()).hexdigest(), "expected": expected}
+            "tasks_sha256": hashlib.sha256(content.encode()).hexdigest(),
+            "skills_sha256": skills_sha256(cfg.arms, used), "expected": expected}
 
 
 def run(cfg: RunConfig, client=None, *, backoff: float = 2.0) -> RunStore:

@@ -25,7 +25,7 @@ from skillagent.fetch import SR_AGENTS
 from skillagent.paths import home
 from skillagent.policies import History, choose, load_policy
 from skillagent.results import RunStore, results_dir
-from skillagent.runner import Solver, connect
+from skillagent.runner import Solver, connect, skills_sha256
 from skillagent.skills import Arm, skills
 from skillagent.tasks import Task, load_split
 from skillagent.tasks.base import DEV
@@ -115,6 +115,7 @@ def run_stream(cfg: StreamConfig, client=None, *, backoff: float = 2.0) -> RunSt
     done = {a.step: a for a in store.open({
         "kind": "stream", "settings": settings | {"split": DEV}, "sr_agents": SR_AGENTS,
         "tasks_sha256": hashlib.sha256(content.encode()).hexdigest(), "items": items,
+        "skills_sha256": skills_sha256(cfg.arms, [s for _, s in steps]),
         "expected": [(t.task_id, None, cfg.seed, n) for n, (t, _) in enumerate(steps)]})}
 
     policy, history = load_policy(cfg.policy, cfg.policy_options), History()
