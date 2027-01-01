@@ -52,6 +52,7 @@ class Attempt:
     transcript: str | None = None  # the output with tool results in place
     prompt: list[dict] = field(default_factory=list)  # the first messages sent
     step: int | None = None  # position in a task stream
+    change: str | None = None  # name of the change a stream made to this task
 
     @property
     def key(self) -> tuple:
@@ -119,7 +120,9 @@ class RunStore:
         attempts = self.attempts()
         if bad := [a for a in attempts if a.error is not None or a.correct is None]:
             raise ValueError(f"{self.dir}: {len(bad)} saved attempts have an error or no score")
-        have = [a.key for a in attempts]
+        # In a stream the policy picks the arm, so it is not known ahead.
+        stream = self.manifest()["kind"] == "stream"
+        have = [(a.task_id, None, a.seed, a.step) if stream else a.key for a in attempts]
         if len(set(have)) != len(have):
             raise ValueError(f"{self.dir}: {len(have) - len(set(have))} attempts are duplicated")
         want = {tuple(k) for k in self.manifest()["expected"]}

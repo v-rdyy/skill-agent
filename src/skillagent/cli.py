@@ -28,6 +28,12 @@ def _run(args) -> None:
     run(load_run(args.config))
 
 
+def _stream(args) -> None:
+    from skillagent.stream import load_stream_config, run_stream
+
+    print(run_stream(load_stream_config(args.config)).dir)
+
+
 def _table(args) -> None:
     from skillagent.report import table
 
@@ -59,6 +65,10 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("run", help="run skills, forms and seeds from a config, or resume")
     p.add_argument("config")
     p.set_defaults(func=_run)
+
+    p = sub.add_parser("stream", help="feed tasks in order, with a policy picking each form")
+    p.add_argument("config")
+    p.set_defaults(func=_stream)
 
     p = sub.add_parser("table", help="scores with error bars from finished runs")
     p.add_argument("runs", nargs="+", help="run folders, such as results/example-dev")
