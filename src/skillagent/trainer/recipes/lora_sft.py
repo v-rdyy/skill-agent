@@ -94,7 +94,7 @@ def train(examples: list[dict], base, out_dir: Path, options: dict) -> dict:
                 ids, labels, mask = _pad([data[i] for i in batch], pad, torch, device)
                 cast = torch.autocast(device, torch.float16) if half else contextlib.nullcontext()
                 with cast:
-                    loss = model(input_ids=ids, attention_mask=mask, labels=labels).loss
+                    loss = answer_loss(model, ids, mask, labels)
                 if not torch.isfinite(loss):
                     raise RuntimeError(f"the loss became {loss.item()} at step {steps}")
                 scaler.scale(loss / len(group)).backward()
@@ -114,6 +114,20 @@ def train(examples: list[dict], base, out_dir: Path, options: dict) -> dict:
         "peak_memory_gb": (round(torch.cuda.max_memory_allocated() / 2**30, 2)
                            if device == "cuda" else None),
     }
+
+
+def answer_loss(model, ids, mask, labels):
+    """The usual loss, without computing scores for prompt tokens that do not count in it.
+
+    Qwen3 has 151,936 possible tokens, so scores for a long prompt alone fill several GB.
+    """
+    from torch.nn.functional import cross_entropy
+
+    first = int((labels != -100).any(dim=0).nonzero()[0])
+    keep = labels.shape[1] - first + 1  # each token is predicted from the one before it
+    logits = model(input_ids=ids, attention_mask=mask, logits_to_keep=keep).logits[:, :-1]
+    return cross_entropy(logits.float().flatten(0, 1), labels[:, first:].flatten(),
+                         ignore_index=-100)
 
 
 def _pad(rows, pad, torch, device):

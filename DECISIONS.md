@@ -24,3 +24,4 @@ Technical choices Claude made. One line each, newest last. Vardhan's open decisi
 | 2027-01-01 | vLLM 0.19.1 in its own environment, ignoring packages newer than 2026-05-01 | Kaggle's own packages change, and results should not | Edit `packages` and `packages_before` in the job file |
 | 2027-01-01 | Each T4 holds a full float16 copy of the model | Faster than splitting one copy, and T4 has no bfloat16 | Edit `server_args` in the job file |
 | 2027-01-01 | A request may take an hour before it fails | The 10 minute default cut off long answers on a busy T4 | Edit `REQUEST_TIMEOUT` in `runner.py` |
+| 2027-01-01 | Training computes scores only for the answer tokens | Same loss, and a long prompt ran out of memory on a 16 GB T4 | Use the loss the model returns, in `lora_sft.py` |

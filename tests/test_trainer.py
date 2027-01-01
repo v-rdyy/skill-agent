@@ -92,7 +92,7 @@ def test_a_tiny_qwen3_learns_saves_and_loads(write, home):
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer, Qwen3Config, Qwen3ForCausalLM
 
-    from skillagent.trainer.recipes.lora_sft import encode
+    from skillagent.trainer.recipes.lora_sft import _pad, answer_loss, encode
 
     tokenizer = AutoTokenizer.from_pretrained(
         "Qwen/Qwen3-4B", revision="1cfa9a7208912126459214e8b04321603b3df60c")
@@ -119,6 +119,12 @@ def test_a_tiny_qwen3_learns_saves_and_loads(write, home):
     assert card["example_count"] == 5 and card["skill_id"] == "s0"
 
     x = torch.tensor([ids])
+    other = encode(tokenizer, example("t", "a longer question?", "B")["messages"], False)
+    batch, labels, mask = _pad([(ids, prompt), other], 0, torch, "cpu")
+    model = AutoModelForCausalLM.from_pretrained(home / "m")
+    usual = model(input_ids=batch, attention_mask=mask, labels=labels).loss
+    assert torch.allclose(answer_loss(model, batch, mask, labels), usual)
+
     plain = AutoModelForCausalLM.from_pretrained(home / "m")
     before = plain(x).logits
     after = PeftModel.from_pretrained(plain, out)(x).logits
