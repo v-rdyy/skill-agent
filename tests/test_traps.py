@@ -287,3 +287,10 @@ def test_attempt_has_every_agreed_field():
             "model_version", "adapter_id", "seed", "temperature", "thinking", "prompt_tokens",
             "output_tokens", "seconds", "raw_answer", "extracted_answer", "correct", "error",
             "code_version"} <= fields
+
+
+def test_long_answers_are_not_timed_out():
+    """Timeouts hit long answers first, and those are more often wrong."""
+    from skillagent.runner import connect
+
+    assert connect("http://localhost:1/v1").timeout >= 3600

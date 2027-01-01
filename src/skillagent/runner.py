@@ -41,12 +41,17 @@ def _git(repo: Path, *args: str) -> str:
                           text=True).stdout.strip()
 
 
+# The client's own default is 10 minutes. A long answer on a busy T4 takes more, and failing
+# only the long ones would skew the results.
+REQUEST_TIMEOUT = 3600
+
+
 def connect(api_base: str):
     from openai import OpenAI
 
     # Retries are ours, so that every failed try is saved.
     return OpenAI(base_url=api_base, api_key=os.environ.get("OPENAI_API_KEY", "EMPTY"),
-                  max_retries=0)
+                  max_retries=0, timeout=REQUEST_TIMEOUT)
 
 
 class Solver:
