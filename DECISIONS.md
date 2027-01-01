@@ -20,3 +20,6 @@ Technical choices Claude made. One line each, newest last. Vardhan's open decisi
 | 2026-12-31 | Configs have no default values | A default could settle something without anyone noticing | Add defaults in `config.py` |
 | 2026-12-31 | Error bars group tasks by skill and take the wider of two methods | Tasks in a skill are related, and grouping is unreliable with few skills | Edit `stats.py` |
 | 2026-12-31 | The trainer is a plain PyTorch and PEFT loop | Few dependencies, and float16 handling for T4 GPUs is visible | Add another file in `trainer/recipes/` |
+| 2027-01-01 | Kaggle jobs are private scripts that install a pushed commit, sent by `kaggle/launch.py` | Nothing is uploaded except settings, and every result names the code that made it | Write another launcher, `kaggle/job.py` runs alone |
+| 2027-01-01 | vLLM 0.19.1 in its own environment, ignoring packages newer than 2026-05-01 | Kaggle's own packages change, and results should not | Edit `packages` and `packages_before` in the job file |
+| 2027-01-01 | Each T4 holds a full float16 copy of the model | Faster than splitting one copy, and T4 has no bfloat16 | Edit `server_args` in the job file |

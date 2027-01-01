@@ -45,6 +45,18 @@ the code, and its scores are not findings.
 A run lives in `results/<run_id>/`. Failed tries go to `failures.jsonl`, never count as answers,
 and are retried when you start the run again. `table` refuses a run with missing attempts.
 
+## Running on Kaggle
+
+```bash
+uv run python kaggle/launch.py push kaggle/example-job.yaml
+uv run python kaggle/launch.py status example
+uv run python kaggle/launch.py fetch example --to <private folder>
+```
+
+A job runs a pushed commit on two T4 GPUs and stops itself before its time limit. To finish it,
+push a new job with `resume_from` set to the old one. Jobs are private. Kaggle only gives a GPU
+and internet to accounts with a verified phone number, and runs the job without them otherwise.
+
 ## Changing one part
 
 | To add | Write |
