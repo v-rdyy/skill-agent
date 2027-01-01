@@ -165,6 +165,21 @@ def test_a_run_cannot_be_resumed_with_other_settings(home, serve, config):
         go(config, server, sampling={"temperature": 0.0, "max_tokens": 64, "thinking": False})
 
 
+def test_a_run_cannot_be_resumed_with_edited_notes(home, serve, config):
+    (home / "mine").mkdir()
+    for s in ("s0", "s1"):
+        (home / "mine" / f"{s}.md").write_text("first version")
+    server = serve()
+    arm = {"name": "m", "form": "notes", "notes_from": "mine", "tool": False}
+    store = go(config, server, arms=[arm])
+    lines = store.attempts_path.read_text().splitlines(keepends=True)
+    store.attempts_path.write_text("".join(lines[:3]))
+    (home / "mine" / "s1.md").write_text("second version")
+    with pytest.raises(ValueError, match="different .'skills_sha256'."):
+        go(config, server, arms=[arm])
+    assert len(server.requests) == 6
+
+
 # 6. No token counts and no seed.
 
 def test_seed_is_sent_and_tokens_are_saved(home, serve, config):

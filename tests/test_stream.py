@@ -119,6 +119,17 @@ def test_two_policies_on_one_stream_can_be_compared(stream):
     assert "+100.0" in table(dirs, baseline="st/policy always_none")
 
 
+def test_streams_that_alter_a_task_differently_are_not_compared(stream):
+    dirs, server = [], None
+    for run_id, answer in (("st", "1"), ("st2", "5")):
+        cfg, server = stream([{"task_id": "dev0", "change": "same-name", "instance": {
+            "eval_data": {"answer": answer, "lower_limit": answer, "upper_limit": answer}}}],
+            server=server, run_id=run_id)
+        dirs.append(run_stream(cfg, backoff=0).dir)
+    with pytest.raises(ValueError, match="different tasks"):
+        table(dirs)
+
+
 def test_altered_tasks_need_a_name_and_known_keys(stream):
     for item, message in (({"task_id": "dev0", "instance": {}}, "needs a name"),
                           ({"task_id": "dev0", "x": 1}, "unknown keys"),
