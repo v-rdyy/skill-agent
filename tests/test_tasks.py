@@ -71,9 +71,14 @@ def test_medcalc_copy_matches_v1_2_and_our_format_matches_sr_agents():
     """The SR-Agents test tasks are the v1.2 test rows, and we word training tasks the same."""
     tasks, rows = medcalc.final(), medcalc._rows("medcalc_test.csv")
     assert len(tasks) == len(rows) == 1100
+    # Collect names only. A plain assert would print final test answers into public CI logs.
+    wrong = []
     for t, row in zip(tasks, rows, strict=True):
-        assert t.instance["question"] == medcalc.question(row)
-        assert t.instance["eval_data"] == medcalc.eval_data(row)
+        ours = {"question": medcalc.question(row), **medcalc.eval_data(row)}
+        theirs = {"question": t.instance["question"], **t.instance["eval_data"]}
+        wrong += [(t.task_id, k) for k in ours.keys() | theirs.keys()
+                  if ours.get(k) != theirs.get(k)]
+    assert not wrong
 
 
 @pytest.mark.data
