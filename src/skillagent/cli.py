@@ -34,6 +34,23 @@ def _stream(args) -> None:
     print(run_stream(load_stream_config(args.config)).dir)
 
 
+def _train(args) -> None:
+    from skillagent.trainer import load_train_config, train
+
+    print(train(load_train_config(args.config)))
+
+
+def _placeholder_examples(args) -> None:
+    import json
+    from pathlib import Path
+
+    from skillagent.trainer.examples import placeholder_examples
+
+    rows = placeholder_examples(args.task_set, args.skill_id, args.count)
+    Path(args.out).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    print(f"{len(rows)} PLACEHOLDER examples in {args.out}")
+
+
 def _table(args) -> None:
     from skillagent.report import table
 
@@ -69,6 +86,17 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("stream", help="feed tasks in order, with a policy picking each form")
     p.add_argument("config")
     p.set_defaults(func=_stream)
+
+    p = sub.add_parser("train", help="train one add-on from a config")
+    p.add_argument("config")
+    p.set_defaults(func=_train)
+
+    p = sub.add_parser("placeholder-examples", help="examples for testing the trainer only")
+    p.add_argument("task_set")
+    p.add_argument("skill_id")
+    p.add_argument("--count", type=int, required=True)
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=_placeholder_examples)
 
     p = sub.add_parser("table", help="scores with error bars from finished runs")
     p.add_argument("runs", nargs="+", help="run folders, such as results/example-dev")
