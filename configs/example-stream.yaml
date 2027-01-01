@@ -11,7 +11,7 @@ arms:
   - {name: notes, form: notes, notes_from: supplied, tool: true}
 model:
   name: Qwen/Qwen3-4B
-  version: FILL_IN_THE_EXACT_REVISION
+  version: 1cfa9a7208912126459214e8b04321603b3df60c
   served_name: qwen3-4b
   api_base: http://localhost:8000/v1
 adapters: {}

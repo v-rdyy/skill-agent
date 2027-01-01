@@ -28,10 +28,47 @@ Every task set has three separate splits, saved as id lists in `splits/`.
 LogicBench's training data has only yes/no questions, while 218 of its 760 final test tasks are
 multiple choice. Its dev scores do not estimate its final test score.
 
-## Adding a task set
+## Commands
 
-Add one file to `src/skillagent/tasks/` with `final()` and `pool()`, then run
-`uv run skillagent make-splits <name>`.
+```bash
+uv run skillagent run configs/example-run.yaml        # run skills, forms and seeds, or resume
+uv run skillagent table results/example-dev --baseline none
+uv run skillagent wrong-answers results/example-dev   # 20 per setting, dev only
+uv run skillagent stream configs/example-stream.yaml  # a policy picks the form as tasks arrive
+uv run skillagent train configs/example-train.yaml    # needs a GPU and the "train" extra
+```
+
+`run` and `stream` need a server that speaks the OpenAI format, such as vLLM. Every setting in a
+config is required, so nothing is decided silently. Anything marked `PLACEHOLDER` is for testing
+the code, and its scores are not findings.
+
+A run lives in `results/<run_id>/`. Failed tries go to `failures.jsonl`, never count as answers,
+and are retried when you start the run again. `table` refuses a run with missing attempts.
+
+## Changing one part
+
+| To add | Write |
+|---|---|
+| A policy | one file in `src/skillagent/policies/` |
+| A training recipe | one file in `src/skillagent/trainer/recipes/` |
+| Notes | a folder with one `<skill_id>.md` per skill, named in `notes_from` |
+| A task set | one file in `src/skillagent/tasks/`, then `skillagent make-splits <name>` |
+
+## Error bars
+
+They are 95% intervals. Tasks from the same skill are treated as related, and extra seeds do not
+count as extra tasks.
+
+## Known problems in SR-Agents
+
+Left as they are, so that scores stay comparable with other people's.
+
+- Six of the 55 medical calculators never work. Five use `import`, which the tool sandbox blocks:
+  QTc Bazett, Framingham, due date, gestational age and conception date. Morphine equivalents is
+  never recognized, because the tool call pattern does not allow nested brackets. Together they
+  cover 120 of the 1,100 final test tasks.
+- Four worked examples in the medical notes show a result their own calculator does not give, in
+  three skills: body surface area, ideal body weight and adjusted body weight.
 
 ## Data and licenses
 

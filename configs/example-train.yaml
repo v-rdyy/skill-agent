@@ -1,0 +1,27 @@
+# Example training config. Every value in recipe_options is a PLACEHOLDER to test the pipe.
+# First: skillagent placeholder-examples medcalcbench medcalcbench_046 --count 8 \
+#          --out data/placeholder-examples.jsonl
+adapter_id: placeholder-046
+skill_id: medcalcbench_046
+served_name: qwen3-4b-placeholder-046
+examples: data/placeholder-examples.jsonl
+base:
+  name: Qwen/Qwen3-4B
+  version: 1cfa9a7208912126459214e8b04321603b3df60c
+  path: Qwen/Qwen3-4B
+recipe: lora_sft  # a file in src/skillagent/trainer/recipes/
+recipe_options:
+  rank: 8
+  alpha: 16
+  dropout: 0.0
+  target_modules: [q_proj, v_proj]
+  learning_rate: 0.0001
+  epochs: 1
+  batch_size: 1
+  accumulate: 4
+  max_length: 4096
+  max_grad_norm: 1.0
+  gradient_checkpointing: true
+  dtype: float16
+  thinking: false
+  seed: 0

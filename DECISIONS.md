@@ -19,3 +19,4 @@ Technical choices Claude made. One line each, newest last. Vardhan's open decisi
 | 2026-12-31 | The six broken calculators are left broken and covered by a test | Fixing them would make our scores differ from the published setup | Patch the tools in `skills.present` |
 | 2026-12-31 | Configs have no default values | A default could settle something without anyone noticing | Add defaults in `config.py` |
 | 2026-12-31 | Error bars group tasks by skill and take the wider of two methods | Tasks in a skill are related, and grouping is unreliable with few skills | Edit `stats.py` |
+| 2026-12-31 | The trainer is a plain PyTorch and PEFT loop | Few dependencies, and float16 handling for T4 GPUs is visible | Add another file in `trainer/recipes/` |
