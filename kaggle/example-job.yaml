@@ -6,7 +6,9 @@ packages: [vllm==0.19.1, "transformers>=4.56,<5", peft]
 packages_before: 2026-05-01  # ignore newer releases, so a later job installs the same versions
 # float16 because T4 GPUs have no bfloat16. Triton because vLLM's default attention code fails to
 # build on Kaggle. Data parallel puts a copy on each of the two GPUs.
+# 32 requests at once per GPU, because room for the usual 256 does not fit beside an add-on.
 server_args: [--dtype, float16, --max-model-len, "16384", --gpu-memory-utilization, "0.92",
-              --data-parallel-size, "2", --attention-backend, TRITON_ATTN]
+              --data-parallel-size, "2", --attention-backend, TRITON_ATTN,
+              --max-num-seqs, "32"]
 steps:
   - {command: run, config: ../configs/example-run.yaml}
