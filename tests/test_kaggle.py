@@ -83,3 +83,33 @@ def test_damaged_or_missing_files_are_refused(tmp_path):
     (tmp_path / "results/a").write_text("cut")
     with pytest.raises(SystemExit, match="damaged"):
         launch.check_files(tmp_path)
+
+
+def test_server_start_gives_up_at_the_time_limit(job, monkeypatch, tmp_path):
+    monkeypatch.setattr(job_module, "JOB", job | {"hours": (job_module.RESERVE + 2) / 3600})
+    monkeypatch.setattr(job_module, "START", job_module.time.monotonic())
+    monkeypatch.setattr(job_module, "OUT", tmp_path)
+    monkeypatch.setattr(job_module, "PORT", 1)  # nothing answers here
+    monkeypatch.setattr(job_module, "server_command", lambda *a: ["sleep", "60"])
+    with pytest.raises(job_module.OutOfTime):
+        job_module.start_server(tmp_path, None)
+
+
+def test_server_restarts_around_training(job, monkeypatch, tmp_path):
+    events = []
+    steps = [{"name": c, "command": c, "args": []} for c in ("run", "train", "run")]
+    monkeypatch.setattr(job_module, "JOB", job | {"steps": steps})
+    monkeypatch.setattr(job_module, "OUT", tmp_path / "out")
+    monkeypatch.setattr(job_module, "WORK", tmp_path)
+    (tmp_path / "repo").mkdir()
+    (tmp_path / "out").mkdir()
+    monkeypatch.setattr(job_module, "gpus", lambda: "fake")
+    monkeypatch.setattr(job_module, "restore", lambda *a: [])
+    monkeypatch.setattr(job_module, "install", lambda: tmp_path / "python")
+    monkeypatch.setattr(job_module.subprocess, "run",
+                        lambda *a, **k: job_module.subprocess.CompletedProcess(a, 0, "", ""))
+    monkeypatch.setattr(job_module, "sh", lambda cmd, *a: events.append(cmd[1]))
+    monkeypatch.setattr(job_module, "start_server", lambda *a: events.append("start") or "server")
+    monkeypatch.setattr(job_module, "stop_server", lambda s: events.append("stop"))
+    job_module.work({"steps": []})
+    assert events == ["fetch", "start", "run", "stop", "train", "start", "run", "stop"]

@@ -32,12 +32,18 @@ class OutOfTime(RuntimeError):
     pass
 
 
+def time_left() -> float:
+    """Seconds until work has to stop so that everything can still be saved."""
+    left = JOB["hours"] * 3600 - RESERVE - (time.monotonic() - START)
+    if left <= 0:
+        raise OutOfTime("stopped at the time limit, resume to finish")
+    return left
+
+
 def sh(cmd: list[str], env: dict | None = None, cwd: Path | None = None) -> None:
     """Run a command, and stop it cleanly when the time limit is near."""
     print("$", " ".join(map(str, cmd)), flush=True)
-    left = JOB["hours"] * 3600 - RESERVE - (time.monotonic() - START)
-    if left <= 0:
-        raise OutOfTime("no time left")
+    left = time_left()
     process = subprocess.Popen([str(c) for c in cmd], env=env, cwd=cwd)
     try:
         code = process.wait(timeout=left)
@@ -90,7 +96,7 @@ def start_server(python: Path, env: dict) -> subprocess.Popen:
     with open(log_path, "w") as log:
         server = subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT,
                                   start_new_session=True)
-    give_up = time.monotonic() + 1200
+    give_up = time.monotonic() + min(1200, time_left())
     while time.monotonic() < give_up and server.poll() is None:
         try:
             urllib.request.urlopen(f"http://localhost:{PORT}/health", timeout=5)
@@ -100,6 +106,7 @@ def start_server(python: Path, env: dict) -> subprocess.Popen:
             time.sleep(3)
     print(log_path.read_text()[-8000:], flush=True)
     stop_server(server)
+    time_left()
     raise RuntimeError("the model server did not start, see server.log")
 
 
@@ -159,6 +166,10 @@ def work(report: dict) -> None:
             entry = {"step": step["name"], "ok": False}
             report["steps"].append(entry)
             try:
+                if step["command"] == "train" and server:
+                    # Training needs the GPU, and a server only offers add-ons it started with.
+                    stop_server(server)
+                    server = None
                 if step["command"] == "run" and server is None:
                     server = start_server(python, env)
                 args = step["args"]
