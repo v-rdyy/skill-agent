@@ -26,4 +26,6 @@ def test_requests_match(name, tool, serve):
             server.requests.clear()
             engine.run(task.instance, present(skill, ours),
                        RecordingClient(client, seed=5, thinking=False), "qwen3-4b")
-            assert server.requests == expected
+            # Compared first, so that a failure does not print final test tasks.
+            same = server.requests == expected
+            assert same, f"{task.task_id}, arm {ours.name}: the requests differ"

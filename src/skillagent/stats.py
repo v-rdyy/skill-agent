@@ -28,9 +28,12 @@ def clustered_margin(values: list[float], clusters: list[str]) -> float | None:
 
 
 def wilson_margin(p: float, n: int) -> float:
-    """Half width of the 95% Wilson interval, which never shrinks to zero."""
+    """Distance from p to the far end of the 95% Wilson interval. That interval is not centered
+    on p, so its half width would be too short. Never shrinks to zero."""
     z = NormalDist().inv_cdf(0.975)
-    return z / (1 + z * z / n) * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    center = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z / (1 + z * z / n) * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return half + abs(p - center)
 
 
 def accuracy(correct: list[bool], skills: list[str], tasks: list[str]) -> tuple[float, float]:

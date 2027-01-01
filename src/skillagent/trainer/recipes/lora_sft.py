@@ -19,6 +19,7 @@ class Options:
     dropout: float
     target_modules: list[str]
     learning_rate: float
+    weight_decay: float
     epochs: int
     batch_size: int
     accumulate: int  # batches per optimizer step
@@ -75,7 +76,8 @@ def train(examples: list[dict], base, out_dir: Path, options: dict) -> dict:
     trained = [p for p in model.parameters() if p.requires_grad]
     for p in trained:
         p.data = p.data.float()
-    optimizer = torch.optim.AdamW(trained, lr=opt.learning_rate)
+    optimizer = torch.optim.AdamW(trained, lr=opt.learning_rate,
+                                  weight_decay=opt.weight_decay)
     scaler = torch.amp.GradScaler(device, enabled=half)
 
     pad = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
