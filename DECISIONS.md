@@ -12,3 +12,9 @@ Technical choices Claude made. One line each, newest last. Vardhan's open decisi
 | 2026-12-31 | Dev has up to 10 tasks per skill and at most a quarter of a skill's training rows | The smallest medical skill has 16 rows, and train must keep most of them | Change the numbers in `tasks/splits.py` and run `make-splits --force` |
 | 2026-12-31 | Training rows that share source text with a final or dev task are dropped | The same patient note shows up in both the authors' training and test files | Edit `divide()` in `tasks/splits.py` |
 | 2026-12-31 | LogicBench's train and dev come from its authors' LogicBench(Aug) set | It is the training data they publish. It has yes/no questions only | Point `tasks/logicbench.py` at another source |
+| 2026-12-31 | The SR-Agents engine, prompts and scorer run unchanged, with a wrapper around the client | Adds the seed, token counts and a check on thinking mode without a fork | Replace `client.py` |
+| 2026-12-31 | Failed tries go to `failures.jsonl`, and an empty reply counts as failed | They must never be scored as wrong answers, and nothing gets lost | Edit `RunStore.save` and `RecordingClient` |
+| 2026-12-31 | Cut-off answers are scored and counted in the table | The model did answer, and hiding the cut would mislead | Raise an error in `runner.py` instead |
+| 2026-12-31 | Saved attempts stay out of git | The repo is public, and they hold patient notes and final test answers | Remove `/results/` from `.gitignore` |
+| 2026-12-31 | The six broken calculators are left broken and covered by a test | Fixing them would make our scores differ from the published setup | Patch the tools in `skills.present` |
+| 2026-12-31 | Configs have no default values | A default could settle something without anyone noticing | Add defaults in `config.py` |

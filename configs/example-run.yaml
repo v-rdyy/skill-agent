@@ -1,0 +1,27 @@
+# Example run on the development split. Copy it and change it, every key is required.
+run_id: example-dev
+task_set: medcalcbench
+split: dev            # dev for exploring, final only for overall scores
+skills: all           # or a list, such as [medcalcbench_000, medcalcbench_005]
+limit: 50             # null runs every task
+seeds: [0]
+
+# form: none, notes, weights or both
+# notes_from: supplied, no_calculator_PLACEHOLDER, or a folder with one <skill_id>.md per skill
+# tool: whether the skill's calculator runs when the model calls it
+arms:
+  - {name: none, form: none, notes_from: null, tool: false}
+  - {name: notes-and-tool, form: notes, notes_from: supplied, tool: true}
+
+model:
+  name: Qwen/Qwen3-4B
+  version: FILL_IN_THE_EXACT_REVISION
+  served_name: qwen3-4b
+  api_base: http://localhost:8000/v1
+
+# skill id to trained add-on. Served names must contain "qwen3".
+adapters: {}
+
+sampling: {temperature: 0.7, max_tokens: 4096, thinking: false}  # SR-Agents defaults
+workers: 32
+max_tries: 3
