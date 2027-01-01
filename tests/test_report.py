@@ -53,6 +53,14 @@ def test_all_correct_still_has_an_error_bar_and_seeds_do_not_shrink_it():
     assert once[1] > 0.05
 
 
+def test_error_bar_covers_the_truth_near_the_edge():
+    """Exact chance that the interval holds the truth, for 20 unrelated tasks."""
+    for truth in (0.8, 0.9, 0.95):
+        chance = sum(math.comb(20, k) * truth**k * (1 - truth) ** (20 - k) for k in range(21)
+                     if abs(k / 20 - truth) <= wilson_margin(k / 20, 20))
+        assert chance > 0.94
+
+
 def test_paired_difference_needs_the_same_tasks():
     skills = {"a": "s", "b": "s", "c": "s"}
     d, m = paired_difference({"a": 0, "b": 0, "c": 1}, {"a": 1, "b": 0, "c": 1}, skills)
@@ -83,6 +91,34 @@ def test_settings_that_differ_are_shown(home, serve, config):
     c = run(config(server, run_id="c", limit=4))
     with pytest.raises(ValueError, match="different tasks"):
         table([a.dir, c.dir])
+
+
+def test_notes_and_add_ons_are_named_next_to_the_score(home, serve, config):
+    server = serve(reply, models=["qwen3-4b", "qwen3-x", "qwen3-y"])
+    (home / "mine").mkdir()
+    dirs = []
+    for run_id, notes, add_on in (("a", "one", "x"), ("b", "two", "y")):
+        for s in ("s0", "s1"):
+            (home / "mine" / f"{s}.md").write_text(notes)
+        adapters = {s: {"id": f"{add_on}-{s}", "served_name": f"qwen3-{add_on}"}
+                    for s in ("s0", "s1")}
+        arm = {"name": "both", "form": "both", "notes_from": "mine", "tool": False}
+        dirs.append(run(config(server, run_id=run_id, arms=[arm], adapters=adapters)).dir)
+    a, b = (x.split(" | ")[-1] for x in table(dirs).splitlines() if "/both" in x)
+    assert "notes: mine (" in a and "add-ons for 2 skills, set " in a and a != b
+    assert a.split(";")[0] != b.split(";")[0] and a.split(";")[1] != b.split(";")[1]
+    assert "notes: no_calculator_PLACEHOLDER;" in table(
+        [run(config(server, run_id="c", arms=[NOTES])).dir])
+
+
+def test_runs_with_one_name_are_not_pooled(home, serve, config):
+    a = run(config(serve(reply))).dir
+    twin = a.parent.parent / "elsewhere"
+    a.rename(twin)
+    b = run(config(serve(reply), sampling={"temperature": 0.0, "max_tokens": 64,
+                                           "thinking": False})).dir
+    with pytest.raises(ValueError, match="must not be pooled"):
+        table([twin, b])
 
 
 def test_wrong_answers_are_random_repeatable_and_complete(home, serve, config):
